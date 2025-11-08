@@ -1,0 +1,56 @@
+networks:
+  default:
+    external: true
+    name: $NETWORK_NAME
+
+x-logging: &common-logging
+  logging:
+    driver: "json-file"
+    options:
+      max-file: "5"
+      max-size: "10m"
+
+services:
+  incident_api:
+    <<: *common-logging
+    container_name: incident_api
+    build:
+      context: .
+      dockerfile: docker/tasks_api/Dockerfile
+      target: server
+      args:
+        PROJECT_DIR: ${PROJECT_DIR:-/app}
+        SERVICE_PORT: ${API_PORT:-8000}
+        REQUIREMENTS_FILE: ./requirements.txt
+    depends_on:
+      incident_postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    expose:
+      - "${APP_PORT:-8000}"
+
+  incident_postgres:
+    <<: *common-logging
+    image: postgres:14.2
+    container_name: incident_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-incident_db}
+      PGUSER: ${POSTGRES_USER:-postgres}
+      PGDATABASE: ${POSTGRES_DB:-incident_db}
+      PGDATA: "/var/lib/postgresql/data/pgdata"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready", "-d", "incident_db" ]
+      interval: 5s
+      timeout: 10s
+      retries: 15
+      start_period: 5s
+    volumes:
+      - incident-data:/var/lib/postgresql/data
+    expose:
+      - 5432
+
+volumes:
+  incident-data: { }
