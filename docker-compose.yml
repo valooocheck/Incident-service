@@ -25,6 +25,8 @@ services:
     depends_on:
       incident_postgres:
         condition: service_healthy
+    command:
+      - gunicorn -c gunicorn.conf.py main:app
     env_file:
       - .env
     expose:
@@ -32,7 +34,7 @@ services:
 
   incident_postgres:
     <<: *common-logging
-    image: postgres:14.2
+    image: postgres:16
     container_name: incident_postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
