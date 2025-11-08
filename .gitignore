@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.dtmp
+.idea
+.venv/
+venv/
+.env
+*.bak
+*.bkp
+/.python-version
+!/uv.lock
+/logs/
+*.log
+
+/.coverage
+/filters.bak/
