@@ -42,7 +42,7 @@ class IncidentService(OrmService):
             .order_by(order(getattr(self.table, filter_sort_pagination.sort)))
             .offset(offset)
             .limit(filter_sort_pagination.page_size)
-            .where(self.table.is_deleted == False)
+            .where(self.table.is_deleted == False)  # noqa
         )
         if filter_sort_pagination.status is not None:
             stmt = stmt.where(self.table.status == filter_sort_pagination.status)
