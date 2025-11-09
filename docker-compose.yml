@@ -1,7 +1,7 @@
 networks:
   default:
     external: true
-    name: $NETWORK_NAME
+    name: ${NETWORK_NAME:-incident_network}
 
 x-logging: &common-logging
   logging:
@@ -16,21 +16,19 @@ services:
     container_name: incident_api
     build:
       context: .
-      dockerfile: docker/tasks_api/Dockerfile
+      dockerfile: docker/incident_api/Dockerfile
       target: server
       args:
         PROJECT_DIR: ${PROJECT_DIR:-/app}
         SERVICE_PORT: ${API_PORT:-8000}
-        REQUIREMENTS_FILE: ./requirements.txt
+        REQUIREMENTS_FILE: ./src/requirements.txt
     depends_on:
-      incident_postgres:
-        condition: service_healthy
-    command:
-      - gunicorn -c gunicorn.conf.py main:app
+      - incident_postgres
     env_file:
-      - .env
+      - src/.env
     expose:
       - "${APP_PORT:-8000}"
+
 
   incident_postgres:
     <<: *common-logging
