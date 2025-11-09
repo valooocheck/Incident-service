@@ -4,7 +4,6 @@ from collections.abc import AsyncIterator
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
 from core.logger import logger
-from models import Base
 
 
 class DatabaseSessionManager:
@@ -33,11 +32,6 @@ class DatabaseSessionManager:
 
     def is_initialized(self) -> bool:
         return self._engine is not None and self._sessionmaker is not None
-
-    async def create_tables(self):
-        async with self._engine.begin() as conn:
-            await conn.run_sync(Base.metadata.drop_all)
-            await conn.run_sync(Base.metadata.create_all)
 
     async def close(self) -> None:
         if self._engine is None:
