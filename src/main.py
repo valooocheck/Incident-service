@@ -31,7 +31,7 @@ openapi_params = (
     if config.app.debug
     else {"docs_url": None, "openapi_url": None}
 )
-app = FastAPI(title="Incident API", lifespan=get_lifespan(), default_response_class=ORJSONResponse, **openapi_params)
+app = FastAPI(title="Incidents API", lifespan=get_lifespan(), default_response_class=ORJSONResponse, **openapi_params)
 
 app.include_router(router)
 
