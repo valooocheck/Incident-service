@@ -39,3 +39,7 @@ test:
 
 status:
 	docker compose -f $(DOCKER_COMPOSE_LOCAL) ps
+
+
+up:
+	docker compose -f $(DOCKER_COMPOSE_SERVER) up -d --build
