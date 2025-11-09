@@ -37,9 +37,9 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      POSTGRES_DB: ${POSTGRES_DB:-incident_db}
+      POSTGRES_DB: ${POSTGRES_NAME:-incident_db}
       PGUSER: ${POSTGRES_USER:-postgres}
-      PGDATABASE: ${POSTGRES_DB:-incident_db}
+      PGDATABASE: ${POSTGRES_NAME:-incident_db}
       PGDATA: "/var/lib/postgresql/data/pgdata"
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready", "-d", "incident_db" ]
