@@ -1,13 +1,10 @@
 import contextlib
 from collections.abc import AsyncIterator
 
-from sqlalchemy.ext.asyncio import (
-    AsyncConnection,
-    AsyncEngine,
-    AsyncSession,
-    async_sessionmaker,
-    create_async_engine,
-)
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+
+from core.logger import logger
+from models import Base
 
 
 class DatabaseSessionManager:
@@ -36,6 +33,11 @@ class DatabaseSessionManager:
 
     def is_initialized(self) -> bool:
         return self._engine is not None and self._sessionmaker is not None
+
+    async def create_tables(self):
+        async with self._engine.begin() as conn:
+            await conn.run_sync(Base.metadata.drop_all)
+            await conn.run_sync(Base.metadata.create_all)
 
     async def close(self) -> None:
         if self._engine is None:
@@ -70,8 +72,22 @@ class DatabaseSessionManager:
 db_manager = DatabaseSessionManager()
 
 
-async def get_session() -> AsyncIterator[AsyncSession]:
-    # This is Fastapi dependency
-    # session: AsyncSession = Depends(get_session)
+async def get_async_session() -> AsyncIterator[AsyncSession]:
+    """
+    FastAPI зависимость для получения асинхронной сессии БД.
+    Сессия создаётся через db_manager.session() и автоматически закрывается после использования.
+
+    Examples:
+    async def some_endpoint(session: AsyncSession = Depends(get_async_session)):
+        ...
+    """
+    if not db_manager.is_initialized():
+        logger.error("Attempt to get session from non-initialized manager")
+        raise RuntimeError("Database session manager is not initialized")
+
     async with db_manager.session() as session:
-        yield session
+        try:
+            yield session
+        except Exception as ex:
+            logger.error(f"Database session error: {str(ex)}")
+            raise
