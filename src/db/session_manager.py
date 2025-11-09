@@ -34,6 +34,9 @@ class DatabaseSessionManager:
         )
         self._sessionmaker = async_sessionmaker(bind=self._engine, expire_on_commit=False, class_=AsyncSession)
 
+    def is_initialized(self) -> bool:
+        return self._engine is not None and self._sessionmaker is not None
+
     async def close(self) -> None:
         if self._engine is None:
             return
